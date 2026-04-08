@@ -12,10 +12,14 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   final AuthService _authService = AuthService();
   final _passwordController = TextEditingController();
-  String message = "";
 
   void logout() async {
     await _authService.signOut();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Logged out successfully")),
+    );
+
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => const AuthenticationScreen()),
@@ -27,39 +31,97 @@ class _ProfileScreenState extends State<ProfileScreen> {
         await _authService.changePassword(_passwordController.text);
 
     if (result == null) {
-      setState(() => message = "Password updated!");
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Password updated!")),
+      );
     } else {
-      setState(() => message = result!);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result)),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final user = _authService.currentUser;
+    final isVerified = user?.emailVerified ?? false;
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Profile")),
+      appBar: AppBar(
+        title: const Text("Profile"),
+      ),
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            Text("Email: ${user?.email ?? 'No user'}"),
-            const SizedBox(height: 20),
+            // USER CARD
+            Card(
+              elevation: 5,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: ListTile(
+                leading: const CircleAvatar(
+                  radius: 25,
+                  child: Icon(Icons.person),
+                ),
+                title: Text(
+                  user?.email ?? "No user",
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                subtitle: const Text("Logged in user"),
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+            // EMAIL VERIFICATION STATUS
+            Row(
+              children: [
+                Icon(
+                  isVerified ? Icons.verified : Icons.warning,
+                  color: isVerified ? Colors.green : Colors.orange,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  isVerified
+                      ? "Email Verified"
+                      : "Email Not Verified (Check inbox)",
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 30),
+
+            // PASSWORD FIELD
             TextField(
               controller: _passwordController,
+              obscureText: true,
               decoration:
                   const InputDecoration(labelText: "New Password"),
-              obscureText: true,
             ),
-            ElevatedButton(
-              onPressed: changePassword,
-              child: const Text("Change Password"),
+
+            const SizedBox(height: 15),
+
+            // CHANGE PASSWORD
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: changePassword,
+                child: const Text("Change Password"),
+              ),
             ),
-            ElevatedButton(
-              onPressed: logout,
-              child: const Text("Logout"),
+
+            const SizedBox(height: 10),
+
+            // LOGOUT
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: logout,
+                child: const Text("Logout"),
+              ),
             ),
-            Text(message, style: const TextStyle(color: Colors.green)),
           ],
         ),
       ),
