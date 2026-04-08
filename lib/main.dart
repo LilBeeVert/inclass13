@@ -16,9 +16,18 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: AuthenticationScreen(),
-    );
+    return MaterialApp(
+  debugShowCheckedModeBanner: false,
+  themeMode: ThemeMode.system,
+  theme: ThemeData(
+    primarySwatch: Colors.deepPurple,
+    brightness: Brightness.light,
+  ),
+  darkTheme: ThemeData(
+    brightness: Brightness.dark,
+    primarySwatch: Colors.deepPurple,
+  ),
+  home: const AuthenticationScreen(),
+);
   }
 }
