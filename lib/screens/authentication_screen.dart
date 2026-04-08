@@ -15,11 +15,20 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
   final _passwordController = TextEditingController();
 
   final AuthService _authService = AuthService();
+
   bool isLogin = true;
-  String message = "";
+  bool isLoading = false;
+
+  String getPasswordStrength(String password) {
+    if (password.length < 6) return "Weak";
+    if (password.length < 10) return "Medium";
+    return "Strong";
+  }
 
   void submit() async {
     if (_formKey.currentState!.validate()) {
+      setState(() => isLoading = true);
+
       String? result;
 
       if (isLogin) {
@@ -30,13 +39,25 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
             _emailController.text, _passwordController.text);
       }
 
+      setState(() => isLoading = false);
+
       if (result == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isLogin ? "Login successful!" : "Registered! Check your email for verification.",
+            ),
+          ),
+        );
+
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (_) => const ProfileScreen()),
         );
       } else {
-        setState(() => message = result!);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(result)),
+        );
       }
     }
   }
@@ -44,46 +65,102 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(isLogin ? "Login" : "Register")),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Form(
-              key: _formKey,
+      body: Center(
+        child: SingleChildScrollView(
+          child: Card(
+            elevation: 8,
+            margin: const EdgeInsets.all(20),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  TextFormField(
-                    controller: _emailController,
-                    decoration: const InputDecoration(labelText: "Email"),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) return "Enter email";
-                      if (!value.contains("@")) return "Invalid email";
-                      return null;
-                    },
+                  Text(
+                    isLogin ? "Welcome Back!" : "Create Account",
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                  TextFormField(
-                    controller: _passwordController,
-                    obscureText: true,
-                    decoration: const InputDecoration(labelText: "Password"),
-                    validator: (value) {
-                      if (value == null || value.length < 6) {
-                        return "Min 6 characters";
-                      }
-                      return null;
-                    },
+
+                  const SizedBox(height: 20),
+
+                  Form(
+                    key: _formKey,
+                    child: Column(
+                      children: [
+                        TextFormField(
+                          controller: _emailController,
+                          decoration: const InputDecoration(labelText: "Email"),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return "Enter email";
+                            }
+                            if (!value.contains("@")) {
+                              return "Invalid email";
+                            }
+                            return null;
+                          },
+                        ),
+
+                        const SizedBox(height: 15),
+
+                        TextFormField(
+                          controller: _passwordController,
+                          obscureText: true,
+                          onChanged: (_) => setState(() {}),
+                          decoration:
+                              const InputDecoration(labelText: "Password"),
+                          validator: (value) {
+                            if (value == null || value.length < 6) {
+                              return "Min 6 characters";
+                            }
+                            return null;
+                          },
+                        ),
+
+                        const SizedBox(height: 5),
+
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            "Strength: ${getPasswordStrength(_passwordController.text)}",
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: isLoading ? null : submit,
+                      child: isLoading
+                          ? const CircularProgressIndicator(color: Colors.white)
+                          : Text(isLogin ? "Login" : "Register"),
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  TextButton(
+                    onPressed: () => setState(() => isLogin = !isLogin),
+                    child: Text(
+                      isLogin
+                          ? "Don't have an account? Register"
+                          : "Already have an account? Login",
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 20),
-            ElevatedButton(onPressed: submit, child: Text(isLogin ? "Login" : "Register")),
-            TextButton(
-              onPressed: () => setState(() => isLogin = !isLogin),
-              child: Text(isLogin ? "Create account" : "Already have account?"),
-            ),
-            Text(message, style: const TextStyle(color: Colors.red)),
-          ],
+          ),
         ),
       ),
     );
