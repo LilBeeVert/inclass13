@@ -44,7 +44,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final user = _authService.currentUser;
-    final isVerified = user?.emailVerified ?? false;
 
     return Scaffold(
       appBar: AppBar(
@@ -74,24 +73,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
 
             const SizedBox(height: 10),
-
-            // EMAIL VERIFICATION STATUS
-            Row(
-              children: [
-                Icon(
-                  isVerified ? Icons.verified : Icons.warning,
-                  color: isVerified ? Colors.green : Colors.orange,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  isVerified
-                      ? "Email Verified"
-                      : "Email Not Verified (Check inbox)",
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 30),
 
             // PASSWORD FIELD
             TextField(
